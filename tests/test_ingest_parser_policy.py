@@ -14,7 +14,6 @@
 import ast
 from pathlib import Path
 
-
 CONNECTOR_SOURCE = Path(__file__).parents[1] / "src" / "app.py"
 
 

@@ -21,11 +21,12 @@ from soar_sdk.models.artifact import Artifact
 from soar_sdk.models.container import Container
 from soar_sdk.params import MakeRequestParams, OnPollParams, Params
 
-from src.app import Asset, on_poll, test_connectivity as connectivity
-from src.actions.get_config import get_config
-from src.actions.run_query import RunQueryParams, run_query
-from src.actions.make_request import make_request
 from src import helper
+from src.actions.get_config import get_config
+from src.actions.make_request import make_request
+from src.actions.run_query import RunQueryParams, run_query
+from src.app import Asset, on_poll
+from src.app import test_connectivity as connectivity
 
 
 @pytest.fixture
@@ -409,8 +410,8 @@ def test_legacy_parser_rejected():
 
 
 def test_config_table_columns():
-    from src.app import app
     from src.actions.get_config import GetConfigOutput
+    from src.app import app
 
     action = next(
         a for a in app.actions_manager.get_actions_meta_list() if a.action == "get config"
@@ -612,7 +613,9 @@ def test_make_request_still_returns_raw_redirect(asset, mock_http):
 @pytest.mark.parametrize("total", [{"value": 1, "relation": "eq"}, 1, None, "missing"])
 def test_query_preserves_nested_json_without_validation_warnings(asset, monkeypatch, total):
     from copy import deepcopy
+
     from soar_sdk import action_results
+
     from src.actions.run_query import RunQueryOutput
 
     hits = {
@@ -670,8 +673,10 @@ def test_query_preserves_nested_json_without_validation_warnings(asset, monkeypa
 )
 def test_document_output_models_preserve_dynamic_fields(monkeypatch, source, fields):
     from copy import deepcopy
+
     from soar_sdk import action_results
     from soar_sdk.action_results import PermissiveActionOutput
+
     from src.actions.run_query import HitOutput
 
     payload = {"_index": "logs", "_source": source, "fields": fields}
@@ -692,7 +697,9 @@ def test_document_output_models_preserve_dynamic_fields(monkeypatch, source, fie
 @pytest.mark.parametrize("score", [1.5, "NaN", None])
 def test_query_preserves_documented_score_variants(monkeypatch, score):
     from copy import deepcopy
+
     from soar_sdk import action_results
+
     from src.actions.run_query import RunQueryOutput
 
     payload = {
@@ -734,8 +741,8 @@ def test_asset_validation_does_not_expose_credentials(invalid):
     ["run_query", "get_config", "make_request", "test_connectivity", "on_poll"],
 )
 def test_expected_failures_use_sdk_failure_results(asset, monkeypatch, action_name):
-    from src.app import app
     from src.actions import get_config as config_module
+    from src.app import app
 
     params = None
     kwargs = {"soar": Mock()}
@@ -784,8 +791,8 @@ def test_expected_failures_use_sdk_failure_results(asset, monkeypatch, action_na
 
 
 def test_unexpected_programming_errors_remain_distinguishable(asset, monkeypatch):
-    from src.app import app
     from src.actions import run_query as module
+    from src.app import app
 
     add_result = Mock()
     add_exception = Mock()

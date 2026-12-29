@@ -22,7 +22,6 @@ from soar_sdk.models.artifact import Artifact
 from soar_sdk.models.container import Container
 from soar_sdk.params import OnPollParams
 
-
 from .consts import (
     ELASTICSEARCH_CLUSTER_HEALTH,
     ELASTICSEARCH_ERROR_CONNECTIVITY_TEST,
