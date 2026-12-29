@@ -49,8 +49,8 @@ required-environments = [
 
 [tool.ruff]
 output-format = "full"  # <full|concise>
-fix = true
-target-version = "py313"
+line-length = 100
+target-version = "py39"
 
 [tool.ruff.lint]
 select = [
@@ -61,6 +61,7 @@ select = [
     "A",    # builtins
     "DTZ",  # datetime footguns
     "T10",  # breakpoints
+    "I",    # import sorting
     "ISC",  # implicit string concatenation
     "PT",   # pytest style
     "SIM",  # simplify
@@ -85,10 +86,7 @@ ignore = [
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 
 [tool.ruff.lint.per-file-ignores]
-"src/app.py" = ["PLC0415"]  # Imports defer registration dependencies.
-"src/helper.py" = ["PLC0415"]  # Runtime-only third-party dependencies.
 "tests/**/*" = [
-    "PLC0415",  # Local imports keep fixtures isolated.
     "ANN",  # Disable flake8-annotations rules for test files
     "S",    # Disable flake8-bandit rules for test files
 ]

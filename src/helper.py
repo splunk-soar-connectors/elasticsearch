@@ -73,11 +73,7 @@ def request(
         raise ActionFailure(ELASTICSEARCH_ERROR_API_UNSUPPORTED_METHOD)
     if timeout is not None and timeout <= 0:
         raise ActionFailure(ELASTICSEARCH_ERROR_INVALID_TIMEOUT)
-    auth = (
-        BasicAuth(asset.username, asset.password)
-        if asset.username and asset.password
-        else None
-    )
+    auth = BasicAuth(asset.username, asset.password) if asset.username and asset.password else None
     request_headers = httpx.Headers(
         {"Accept": "application/json", "Content-Type": "application/json"}
     )
@@ -87,9 +83,7 @@ def request(
         if params is not None:
             extra_query = str(httpx.QueryParams(params)).encode("ascii")
             if extra_query:
-                combined_query = (
-                    url.query + b"&" + extra_query if url.query else extra_query
-                )
+                combined_query = url.query + b"&" + extra_query if url.query else extra_query
                 url = url.copy_with(query=combined_query)
         with httpx.Client(
             auth=auth,
@@ -105,9 +99,7 @@ def request(
                 json=json_body,
             )
     except (httpx.RequestError, httpx.InvalidURL) as exc:
-        raise ActionFailure(
-            f"{ELASTICSEARCH_ERROR_SERVER_MESSAGE}. Error Message: {exc}"
-        ) from exc
+        raise ActionFailure(f"{ELASTICSEARCH_ERROR_SERVER_MESSAGE}. Error Message: {exc}") from exc
 
 
 def request_json(asset, endpoint, **kwargs):
@@ -124,9 +116,7 @@ def request_json(asset, endpoint, **kwargs):
             return data
         details = json.dumps(data).replace("{", "").replace("}", "")
         raise ActionFailure(
-            ELASTICSEARCH_ERROR_FROM_SERVER.format(
-                status=response.status_code, detail=details
-            )
+            ELASTICSEARCH_ERROR_FROM_SERVER.format(status=response.status_code, detail=details)
         )
     if "html" in content_type:
         from bs4 import BeautifulSoup
@@ -134,21 +124,13 @@ def request_json(asset, endpoint, **kwargs):
         soup = BeautifulSoup(response.text, "html.parser")
         for element in soup(["script", "style", "footer", "nav"]):
             element.extract()
-        text = "\n".join(
-            line.strip() for line in soup.text.splitlines() if line.strip()
-        )
-        message = ELASTICSEARCH_ERROR_HTML_RESPONSE.format(
-            status=response.status_code, text=text
-        )
-        raise ActionFailure(
-            message if len(message) <= 500 else ELASTICSEARCH_ERROR_HTML_FALLBACK
-        )
+        text = "\n".join(line.strip() for line in soup.text.splitlines() if line.strip())
+        message = ELASTICSEARCH_ERROR_HTML_RESPONSE.format(status=response.status_code, text=text)
+        raise ActionFailure(message if len(message) <= 500 else ELASTICSEARCH_ERROR_HTML_FALLBACK)
     if not response.text:
         if response.status_code in ELASTICSEARCH_EMPTY_RESPONSE_STATUS_CODES:
             return {}
-        raise ActionFailure(
-            ELASTICSEARCH_ERROR_EMPTY_RESPONSE.format(status=response.status_code)
-        )
+        raise ActionFailure(ELASTICSEARCH_ERROR_EMPTY_RESPONSE.format(status=response.status_code))
     raise ActionFailure(
         ELASTICSEARCH_ERROR_UNSUPPORTED_RESPONSE.format(
             status=response.status_code, text=response.text
@@ -162,16 +144,10 @@ def search(asset, index, query=None, routing=None):
         try:
             query_json = json.loads(query)
         except ValueError as exc:
-            raise ActionFailure(
-                ELASTICSEARCH_ERROR_QUERY_JSON.format(error=exc)
-            ) from exc
-    indexes = list(
-        dict.fromkeys(item.strip() for item in index.split(",") if item.strip())
-    )
+            raise ActionFailure(ELASTICSEARCH_ERROR_QUERY_JSON.format(error=exc)) from exc
+    indexes = list(dict.fromkeys(item.strip() for item in index.split(",") if item.strip()))
     if not indexes:
-        raise ActionFailure(
-            ELASTICSEARCH_ERROR_INVALID_ACTION_PARAM.format(key="index")
-        )
+        raise ActionFailure(ELASTICSEARCH_ERROR_INVALID_ACTION_PARAM.format(key="index"))
     for item in indexes:
         if item in {"*", "_all"}:
             continue
@@ -182,10 +158,6 @@ def search(asset, index, query=None, routing=None):
             or any(char in frozenset('/\\?"<>| #') for char in item)
         ):
             raise ActionFailure(ELASTICSEARCH_ERROR_INVALID_INDEX.format(index=item))
-    endpoint = ELASTICSEARCH_QUERY_SEARCH_WITH_INDEX.format(
-        quote(",".join(indexes), safe=",*")
-    )
+    endpoint = ELASTICSEARCH_QUERY_SEARCH_WITH_INDEX.format(quote(",".join(indexes), safe=",*"))
     params = {ELASTICSEARCH_JSON_ROUTING: routing} if routing else None
-    return request_json(
-        asset, endpoint, method="POST", json_body=query_json, params=params
-    )
+    return request_json(asset, endpoint, method="POST", json_body=query_json, params=params)

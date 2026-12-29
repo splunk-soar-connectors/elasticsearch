@@ -28,9 +28,7 @@ class RunQueryParams(Params):
         primary=True,
         cef_types=["elasticsearch index"],
     )
-    routing: str | None = Param(
-        description="Shards to query on (routing value)", default=None
-    )
+    routing: str | None = Param(description="Shards to query on (routing value)", default=None)
     query: str | None = Param(
         description="Query to run (in ElasticSearch language)",
         default=None,

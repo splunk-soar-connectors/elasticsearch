@@ -37,9 +37,7 @@ def asset():
     )
 
 
-@pytest.mark.parametrize(
-    "index", ["", " , ", "UPPER", "../secret", "bad/name", "-bad", "bad#name"]
-)
+@pytest.mark.parametrize("index", ["", " , ", "UPPER", "../secret", "bad/name", "-bad", "bad#name"])
 def test_invalid_indexes(asset, index):
     with pytest.raises(ActionFailure, match=r".+"):
         helper.search(asset, index)
@@ -152,9 +150,7 @@ def test_response_errors(asset, monkeypatch, status, content_type, text, message
         helper,
         "request",
         Mock(
-            return_value=httpx.Response(
-                status, headers={"Content-Type": content_type}, text=text
-            )
+            return_value=httpx.Response(status, headers={"Content-Type": content_type}, text=text)
         ),
     )
     with pytest.raises(ActionFailure, match=message):
@@ -186,8 +182,7 @@ def test_ingestion(asset, monkeypatch):
             return_value={
                 "hits": {
                     "hits": [
-                        {"_id": str(i), "_index": "logs", "_source": {"value": i}}
-                        for i in range(3)
+                        {"_id": str(i), "_index": "logs", "_source": {"value": i}} for i in range(3)
                     ]
                 }
             }
@@ -254,9 +249,7 @@ def test_poll_saves_artifacts_with_sdk_container_association(
     monkeypatch.setattr(app.actions_manager, "add_result", add_result)
     monkeypatch.setattr(app.actions_manager, "add_exception", add_exception)
 
-    success = on_poll(
-        OnPollParams(container_count=container_count), soar=Mock(), asset=asset
-    )
+    success = on_poll(OnPollParams(container_count=container_count), soar=Mock(), asset=asset)
 
     assert success is (outcome != "artifact_failure")
     expected_count = 1 if container_count == 1 or outcome == "artifact_failure" else 3
@@ -420,15 +413,11 @@ def test_config_table_columns():
     from src.actions.get_config import GetConfigOutput
 
     action = next(
-        a
-        for a in app.actions_manager.get_actions_meta_list()
-        if a.action == "get config"
+        a for a in app.actions_manager.get_actions_meta_list() if a.action == "get config"
     )
     assert action.render_as == "table"
     assert action.view_handler is None
-    columns = [
-        field for field in GetConfigOutput._to_json_schema() if field.get("column_name")
-    ]
+    columns = [field for field in GetConfigOutput._to_json_schema() if field.get("column_name")]
     assert [field["column_name"] for field in columns] == [
         "Index",
         "Health",
@@ -444,9 +433,7 @@ def test_config_table_columns():
 def test_manifest_metadata_preserved():
     from src.app import app
 
-    actions = {
-        action.action: action for action in app.actions_manager.get_actions_meta_list()
-    }
+    actions = {action.action: action for action in app.actions_manager.get_actions_meta_list()}
     assert set(actions) == {
         "get config",
         "run query",
@@ -456,9 +443,7 @@ def test_manifest_metadata_preserved():
     }
     assert actions["run query"].read_only is True
     assert actions["run query"].type == "investigate"
-    output = {
-        item["data_path"] for item in actions["run query"].output._to_json_schema()
-    }
+    output = {item["data_path"] for item in actions["run query"].output._to_json_schema()}
     assert "action_result.data.*._shards.total" in output
     assert "action_result.data.*.hits.hits.*._id" in output
     assert "action_result.data.*.hits.hits.*._source" not in output
@@ -472,17 +457,11 @@ def test_poll_accepts_explicit_blank_query(asset, monkeypatch, container_count):
     asset.ingest_query = ""
     call = Mock(
         return_value={
-            "hits": {
-                "hits": [
-                    {"_id": "1", "_index": "logs", "_source": {"message": "event"}}
-                ]
-            }
+            "hits": {"hits": [{"_id": "1", "_index": "logs", "_source": {"message": "event"}}]}
         }
     )
     monkeypatch.setattr(helper, "request_json", call)
-    records = list(
-        on_poll.__wrapped__(OnPollParams(container_count=container_count), asset)
-    )
+    records = list(on_poll.__wrapped__(OnPollParams(container_count=container_count), asset))
     assert len(records) == 2
     assert isinstance(records[0], Container)
     assert isinstance(records[1], Artifact)
@@ -499,17 +478,13 @@ def mock_http(monkeypatch):
         monkeypatch.setattr(
             httpx,
             "Client",
-            lambda **kwargs: original_client(
-                transport=httpx.MockTransport(handler), **kwargs
-            ),
+            lambda **kwargs: original_client(transport=httpx.MockTransport(handler), **kwargs),
         )
 
     return install
 
 
-@pytest.mark.parametrize(
-    "routing", ["tenant-1", "a b", "a+b", "a,b", "a%20b", "a/b", "café&x=1?#"]
-)
+@pytest.mark.parametrize("routing", ["tenant-1", "a b", "a+b", "a,b", "a%20b", "a/b", "café&x=1?#"])
 def test_search_routing_is_encoded_once(asset, mock_http, routing):
     seen = []
     payload = {"hits": {"total": {"value": 0}, "hits": []}}
@@ -563,9 +538,7 @@ def test_make_request_preserves_query_sources(
 
     mock_http(route)
     result = make_request.__wrapped__(
-        MakeRequestParams(
-            http_method="GET", endpoint=endpoint, query_parameters=query_parameters
-        ),
+        MakeRequestParams(http_method="GET", endpoint=endpoint, query_parameters=query_parameters),
         asset,
     )
     assert result.status_code == 200
@@ -585,9 +558,9 @@ def test_legacy_requests_follow_redirects(asset, mock_http, status_code, method)
         return httpx.Response(200, json={"status": "green"})
 
     mock_http(route)
-    assert helper.request_json(
-        asset, "/initial", method=method, json_body={"size": 1}
-    ) == {"status": "green"}
+    assert helper.request_json(asset, "/initial", method=method, json_body={"size": 1}) == {
+        "status": "green"
+    }
     assert [request.url.path for request in seen] == ["/initial", "/target"]
     assert seen[1].method == method
     assert seen[1].headers["Authorization"] == seen[0].headers["Authorization"]
@@ -607,9 +580,7 @@ def test_redirect_target_error_fails_connectivity(asset, mock_http):
 
 
 def test_unresolved_json_redirect_is_not_success(asset, monkeypatch):
-    monkeypatch.setattr(
-        helper, "request", Mock(return_value=httpx.Response(302, json={}))
-    )
+    monkeypatch.setattr(helper, "request", Mock(return_value=httpx.Response(302, json={})))
     with pytest.raises(ActionFailure, match="Status code: 302"):
         helper.request_json(asset, "/_cluster/health")
 
@@ -620,9 +591,7 @@ def test_cross_origin_redirect_does_not_forward_credentials(asset, mock_http):
     def route(request):
         seen.append(request)
         if request.url.host == "elastic.example":
-            return httpx.Response(
-                302, headers={"Location": "https://other.example/health"}
-            )
+            return httpx.Response(302, headers={"Location": "https://other.example/health"})
         return httpx.Response(200, json={"status": "green"})
 
     mock_http(route)
@@ -632,11 +601,7 @@ def test_cross_origin_redirect_does_not_forward_credentials(asset, mock_http):
 
 
 def test_make_request_still_returns_raw_redirect(asset, mock_http):
-    mock_http(
-        lambda request: httpx.Response(
-            302, headers={"Location": "/target"}, text="redirect"
-        )
-    )
+    mock_http(lambda request: httpx.Response(302, headers={"Location": "/target"}, text="redirect"))
     result = make_request.__wrapped__(
         MakeRequestParams(http_method="GET", endpoint="/initial"), asset
     )
@@ -645,9 +610,7 @@ def test_make_request_still_returns_raw_redirect(asset, mock_http):
 
 
 @pytest.mark.parametrize("total", [{"value": 1, "relation": "eq"}, 1, None, "missing"])
-def test_query_preserves_nested_json_without_validation_warnings(
-    asset, monkeypatch, total
-):
+def test_query_preserves_nested_json_without_validation_warnings(asset, monkeypatch, total):
     from copy import deepcopy
     from soar_sdk import action_results
     from src.actions.run_query import RunQueryOutput
@@ -679,9 +642,7 @@ def test_query_preserves_nested_json_without_validation_warnings(
     }
     expected = deepcopy(payload)
     warning = Mock(
-        side_effect=AssertionError(
-            "Valid Elasticsearch response produced a validation warning"
-        )
+        side_effect=AssertionError("Valid Elasticsearch response produced a validation warning")
     )
     monkeypatch.setattr(action_results, "warning", warning)
     from src.actions import run_query as module
@@ -691,10 +652,7 @@ def test_query_preserves_nested_json_without_validation_warnings(
     assert result.model_dump(by_alias=True) == expected
     assert payload == expected
     warning.assert_not_called()
-    schema = {
-        field["data_path"]: field["data_type"]
-        for field in RunQueryOutput._to_json_schema()
-    }
+    schema = {field["data_path"]: field["data_type"] for field in RunQueryOutput._to_json_schema()}
     assert "action_result.data.*.hits.hits.*._source" not in schema
     assert "action_result.data.*.hits.hits.*.fields" not in schema
     assert schema["action_result.data.*.hits.hits.*._id"] == "string"
@@ -806,9 +764,7 @@ def test_expected_failures_use_sdk_failure_results(asset, monkeypatch, action_na
         action = on_poll
         params = OnPollParams()
         state = Mock(in_transaction=False)
-        state.begin_transaction.side_effect = lambda: setattr(
-            state, "in_transaction", True
-        )
+        state.begin_transaction.side_effect = lambda: setattr(state, "in_transaction", True)
         asset._ingest_state = state
         monkeypatch.setattr(app, "_asset", asset, raising=False)
         kwargs["asset"] = asset
@@ -835,9 +791,7 @@ def test_unexpected_programming_errors_remain_distinguishable(asset, monkeypatch
     add_exception = Mock()
     monkeypatch.setattr(app.actions_manager, "add_result", add_result)
     monkeypatch.setattr(app.actions_manager, "add_exception", add_exception)
-    monkeypatch.setattr(
-        module, "search", Mock(side_effect=RuntimeError("unexpected bug"))
-    )
+    monkeypatch.setattr(module, "search", Mock(side_effect=RuntimeError("unexpected bug")))
     assert run_query(RunQueryParams(index="logs"), soar=Mock(), asset=asset) is False
     assert "Traceback" in add_result.call_args.args[0].get_message()
     add_exception.assert_called_once()
@@ -845,9 +799,7 @@ def test_unexpected_programming_errors_remain_distinguishable(asset, monkeypatch
 
 @pytest.mark.parametrize("error_type", [httpx.ConnectError, httpx.InvalidURL])
 def test_transport_errors_are_action_failures(asset, monkeypatch, error_type):
-    monkeypatch.setattr(
-        httpx, "Client", Mock(side_effect=error_type("invalid connection"))
-    )
+    monkeypatch.setattr(httpx, "Client", Mock(side_effect=error_type("invalid connection")))
     with pytest.raises(ActionFailure, match="Connection failed"):
         helper.request(asset, "/")
 

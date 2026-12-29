@@ -34,9 +34,7 @@ def json_object(value, name):
         raise ActionFailure(ELASTICSEARCH_ERROR_INVALID_JSON.format(name=name)) from exc
     if not isinstance(result, dict):
         raise ActionFailure(ELASTICSEARCH_ERROR_JSON_OBJECT.format(name=name))
-    if name == "headers" and any(
-        not isinstance(value, str) for value in result.values()
-    ):
+    if name == "headers" and any(not isinstance(value, str) for value in result.values()):
         raise ActionFailure(ELASTICSEARCH_ERROR_HEADER_VALUES)
     return result
 
@@ -63,6 +61,4 @@ def make_request(params: MakeRequestParams, asset: Asset) -> MakeRequestOutput:
         timeout=params.timeout,
         verify=params.verify_ssl,
     )
-    return MakeRequestOutput(
-        status_code=response.status_code, response_body=response.text
-    )
+    return MakeRequestOutput(status_code=response.status_code, response_body=response.text)

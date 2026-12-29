@@ -26,13 +26,9 @@ ELASTICSEARCH_MESSAGE_CLUSTER_HEALTH = "Querying cluster health to check connect
 ELASTICSEARCH_ERROR_SERVER_MESSAGE = "Connection failed"
 ELASTICSEARCH_ERROR_FROM_SERVER = "API failed, Status code: {status}, Detail: {detail}"
 ELASTICSEARCH_ERROR_API_UNSUPPORTED_METHOD = "Unsupported HTTP method"
-ELASTICSEARCH_ERROR_JSON_PARSE = (
-    "Unable to parse reply as a Json, raw string reply: '{raw_text}'"
-)
+ELASTICSEARCH_ERROR_JSON_PARSE = "Unable to parse reply as a Json, raw string reply: '{raw_text}'"
 ELASTICSEARCH_ON_POLL_ERROR_MESSAGE = "Ingestion requires a configured index and query."
-ELASTICSEARCH_ERROR_INVALID_ACTION_PARAM = (
-    "Please provide a valid value in the '{key}' parameter"
-)
+ELASTICSEARCH_ERROR_INVALID_ACTION_PARAM = "Please provide a valid value in the '{key}' parameter"
 ELASTICSEARCH_ERROR_INVALID_INDEX = "Invalid Elasticsearch index name: {index}"
 ELASTICSEARCH_ERROR_QUERY_JSON = "Unable to load query json. Error: {error}"
 ELASTICSEARCH_ERROR_RELATIVE_ENDPOINT = (
@@ -42,13 +38,11 @@ ELASTICSEARCH_ERROR_INVALID_TIMEOUT = "Timeout must be a positive integer"
 ELASTICSEARCH_ERROR_EMPTY_RESPONSE = (
     "Status code: {status}. Empty response and no information in the header"
 )
-ELASTICSEARCH_ERROR_UNSUPPORTED_RESPONSE = "Can't process response from server. Status Code: {status} Response from server: {text}"
-ELASTICSEARCH_ERROR_HTML_RESPONSE = (
-    "Status Code: {status}. Response from server:\n{text}\n"
+ELASTICSEARCH_ERROR_UNSUPPORTED_RESPONSE = (
+    "Can't process response from server. Status Code: {status} Response from server: {text}"
 )
-ELASTICSEARCH_ERROR_HTML_FALLBACK = (
-    "Error occurred while connecting to the Elastic server"
-)
+ELASTICSEARCH_ERROR_HTML_RESPONSE = "Status Code: {status}. Response from server:\n{text}\n"
+ELASTICSEARCH_ERROR_HTML_FALLBACK = "Error occurred while connecting to the Elastic server"
 ELASTICSEARCH_ERROR_INVALID_JSON = "Invalid JSON {name}"
 ELASTICSEARCH_ERROR_JSON_OBJECT = "{name} must be a JSON object"
 ELASTICSEARCH_ERROR_HEADER_VALUES = "Header values must be strings"

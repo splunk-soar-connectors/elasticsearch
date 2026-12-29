@@ -21,9 +21,7 @@ from ..helper import request_json
 
 
 class GetConfigOutput(ActionOutput):
-    index: str | None = OutputField(
-        column_name="Index", cef_types=["elasticsearch index"]
-    )
+    index: str | None = OutputField(column_name="Index", cef_types=["elasticsearch index"])
     health: str | None = OutputField(column_name="Health")
     status: str | None = OutputField(column_name="Status")
     document_count: str | None = OutputField(column_name="Document Count")

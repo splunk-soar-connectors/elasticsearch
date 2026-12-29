@@ -44,9 +44,7 @@ class Asset(BaseAsset):
         description="Verify server certificate", default=True, required=False
     )
     username: str | None = AssetField(description="Username", default=None)
-    password: str | None = AssetField(
-        description="Password", default=None, sensitive=True
-    )
+    password: str | None = AssetField(description="Password", default=None, sensitive=True)
     ingest_index: str | None = AssetField(
         description="Ingestion index", default=None, category=FieldCategory.INGEST
     )
@@ -105,9 +103,7 @@ def on_poll(params: OnPollParams, asset: Asset) -> Iterator[Container | Artifact
 
     if not asset.ingest_index or asset.ingest_query is None:
         raise ActionFailure(ELASTICSEARCH_ON_POLL_ERROR_MESSAGE)
-    response = search(
-        asset, asset.ingest_index, asset.ingest_query, asset.ingest_routing
-    )
+    response = search(asset, asset.ingest_index, asset.ingest_query, asset.ingest_routing)
     records = ingest_parser(response)
     if params.is_manual_poll():
         records = records[: params.container_count]
